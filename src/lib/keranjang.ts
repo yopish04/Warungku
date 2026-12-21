@@ -11,6 +11,8 @@ export interface Keranjang {
 }
 
 const KUNCI = 'warungku-keranjang'
+
+const kunciBaru = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 const KOSONG: Keranjang = { baris: [], diskon: 0 }
 
 function baca(): Keranjang {
@@ -27,7 +29,11 @@ function baca(): Keranjang {
 export function useKeranjang() {
   const [k, setK] = useState<Keranjang>(baca)
   useEffect(() => {
-    localStorage.setItem(KUNCI, JSON.stringify(k))
+    try {
+      localStorage.setItem(KUNCI, JSON.stringify(k))
+    } catch {
+      /* penyimpanan tidak tersedia: keranjang hanya di memori */
+    }
   }, [k])
 
   const tambahProduk = (produkId: number, satuanIdx = 0, qty = 1) =>
@@ -36,12 +42,12 @@ export function useKeranjang() {
       if (ada) return { ...s, baris: s.baris.map((b) => (b === ada ? { ...b, qty: b.qty + qty } : b)) }
       return {
         ...s,
-        baris: [...s.baris, { kunci: crypto.randomUUID(), jenis: 'produk', produkId, satuanIdx, qty }],
+        baris: [...s.baris, { kunci: kunciBaru(), jenis: 'produk', produkId, satuanIdx, qty }],
       }
     })
 
   const tambahManual = (nama: string, harga: number, modal: number, qty: number) =>
-    setK((s) => ({ ...s, baris: [...s.baris, { kunci: crypto.randomUUID(), jenis: 'manual', nama, harga, modal, qty }] }))
+    setK((s) => ({ ...s, baris: [...s.baris, { kunci: kunciBaru(), jenis: 'manual', nama, harga, modal, qty }] }))
 
   const ubah = (kunci: string, perubahan: Partial<{ qty: number; satuanIdx: number }>) =>
     setK((s) => ({

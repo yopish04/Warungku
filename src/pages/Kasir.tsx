@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { db, type ItemTransaksi, type MetodeBayar, type Produk } from '../db'
 import { Scanner } from '../components/Scanner'
-import { Cari, Halaman, Ikon, InputAngka, Kosong, Modal, pesanError, toast } from '../components/ui'
+import { Cari, Halaman, Ikon, InputAngka, konfirmasi, Kosong, Modal, pesanError, toast } from '../components/ui'
 import { PilihPelanggan } from '../components/PilihPelanggan'
 import { angka, linkWa, rupiah } from '../lib/format'
 import { buatItem, daftarSatuan, itemManual, totalKeranjang } from '../lib/harga'
@@ -213,8 +213,8 @@ export default function Kasir() {
         <div className="grid grid-cols-2 gap-2">
           <button
             className="btn-secondary"
-            onClick={() => {
-              if (confirm('Kosongkan keranjang?')) {
+            onClick={async () => {
+              if (await konfirmasi('Kosongkan keranjang?', { ya: 'Kosongkan', bahaya: true })) {
                 keranjang.kosongkan()
                 setLihatKeranjang(false)
               }

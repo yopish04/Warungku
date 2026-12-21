@@ -15,6 +15,7 @@ export function Scanner({
 }) {
   const id = 'scanner-' + useId().replace(/:/g, '')
   const [error, setError] = useState('')
+  const [ketik, setKetik] = useState('')
   const hasilRef = useRef(hasil)
   hasilRef.current = hasil
 
@@ -63,6 +64,28 @@ export function Scanner({
       ) : (
         <p className="text-center text-sm text-slate-500">Arahkan kamera ke barcode pada kemasan</p>
       )}
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (ketik.trim()) {
+            hasilRef.current(ketik.trim())
+            setKetik('')
+          }
+        }}
+      >
+        <input
+          className="input"
+          inputMode="numeric"
+          aria-label="Ketik barcode"
+          placeholder="Atau ketik nomor barcode"
+          value={ketik}
+          onChange={(e) => setKetik(e.target.value)}
+        />
+        <button className="btn-primary" disabled={!ketik.trim()}>
+          OK
+        </button>
+      </form>
     </Modal>
   )
 }

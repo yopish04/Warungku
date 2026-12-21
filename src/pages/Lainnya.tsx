@@ -2,11 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from '../db'
-import { Halaman, Ikon, pesanError, toast, type NamaIkon } from '../components/ui'
+import { Halaman, Ikon, konfirmasi, pesanError, toast, type NamaIkon } from '../components/ui'
 import { eksporData, imporData, namaFileBackup, validasiBackup } from '../lib/backup'
 import { unduhFile } from '../lib/bagikan'
 import { tanggalJam } from '../lib/format'
 import { catatBackupTerakhir, useBackupTerakhir, useInfoWarung } from '../lib/pengaturan'
+import { DEMO } from '../lib/mode'
 
 export default function Lainnya() {
   const info = useInfoWarung()
@@ -17,9 +18,15 @@ export default function Lainnya() {
   async function backup() {
     try {
       const data = await eksporData(db)
-      unduhFile(JSON.stringify(data), namaFileBackup())
+      if (DEMO) {
+        // Di bingkai demo, unduhan file diblokir: data backup disalin sebagai teks.
+        await navigator.clipboard.writeText(JSON.stringify(data))
+        toast('Demo: unduhan diblokir, data backup disalin ke clipboard')
+      } else {
+        unduhFile(JSON.stringify(data), namaFileBackup())
+        toast('File backup diunduh')
+      }
       await catatBackupTerakhir()
-      toast('File backup diunduh')
     } catch (e) {
       toast(pesanError(e), 'gagal')
     }
@@ -28,7 +35,7 @@ export default function Lainnya() {
   async function pulihkan(f: File) {
     try {
       const b = validasiBackup(JSON.parse(await f.text()))
-      if (!confirm(`Semua data sekarang akan DIGANTI dengan isi backup tanggal ${tanggalJam(b.dibuat)}. Lanjutkan?`)) return
+      if (!(await konfirmasi(`Semua data sekarang akan DIGANTI dengan isi backup tanggal ${tanggalJam(b.dibuat)}. Lanjutkan?`, { ya: 'Ganti data', bahaya: true }))) return
       await imporData(db, b)
       toast('Data berhasil dipulihkan')
     } catch (e) {
@@ -89,6 +96,21 @@ export default function Lainnya() {
           }}
         />
       </section>
+
+      {DEMO && (
+        <button
+          className="btn-secondary w-full"
+          onClick={async () => {
+            if (!(await konfirmasi('Hapus semua perubahan dan muat ulang data contoh?', { ya: 'Muat ulang' }))) return
+            const { isiDataContoh } = await import('../demo/seed')
+            await isiDataContoh(db)
+            localStorage.removeItem('warungku-keranjang')
+            toast('Data contoh dimuat ulang')
+          }}
+        >
+          Muat ulang data contoh
+        </button>
+      )}
 
       <p className="text-center text-xs text-slate-400">Warungku v0.1 · bekerja tanpa internet</p>
     </Halaman>

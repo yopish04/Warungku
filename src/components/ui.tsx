@@ -230,3 +230,73 @@ export function Toaster() {
 export function pesanError(e: unknown): string {
   return e instanceof Error ? e.message : 'Terjadi kesalahan'
 }
+
+// ---------------------------------------------------------------- Dialog konfirmasi & isian
+
+type PermintaanDialog =
+  | { jenis: 'konfirmasi'; pesan: string; ya: string; bahaya: boolean; selesai: (v: boolean) => void }
+  | { jenis: 'isian'; judul: string; awal: string; selesai: (v: string | null) => void }
+
+let bukaDialogGlobal: ((d: PermintaanDialog) => void) | null = null
+
+/** Pengganti window.confirm yang tampil sebagai dialog di dalam aplikasi. */
+export function konfirmasi(pesan: string, opsi: { ya?: string; bahaya?: boolean } = {}): Promise<boolean> {
+  return new Promise((selesai) => {
+    if (!bukaDialogGlobal) return selesai(false)
+    bukaDialogGlobal({ jenis: 'konfirmasi', pesan, ya: opsi.ya ?? 'Ya', bahaya: opsi.bahaya ?? false, selesai })
+  })
+}
+
+/** Pengganti window.prompt. */
+export function mintaIsian(judul: string, awal = ''): Promise<string | null> {
+  return new Promise((selesai) => {
+    if (!bukaDialogGlobal) return selesai(null)
+    bukaDialogGlobal({ jenis: 'isian', judul, awal, selesai })
+  })
+}
+
+export function DialogHost() {
+  const [d, setD] = useState<PermintaanDialog | null>(null)
+  const [teks, setTeks] = useState('')
+  useEffect(() => {
+    bukaDialogGlobal = (x) => {
+      if (x.jenis === 'isian') setTeks(x.awal)
+      setD(x)
+    }
+    return () => {
+      bukaDialogGlobal = null
+    }
+  }, [])
+  if (!d) return null
+  const tutup = (v: boolean) => {
+    if (d.jenis === 'konfirmasi') d.selesai(v)
+    else d.selesai(v && teks.trim() ? teks.trim() : null)
+    setD(null)
+  }
+  return (
+    <Modal buka tutup={() => tutup(false)} judul={d.jenis === 'konfirmasi' ? 'Konfirmasi' : d.judul}>
+      {d.jenis === 'konfirmasi' ? (
+        <p className="text-slate-700">{d.pesan}</p>
+      ) : (
+        <input
+          className="input"
+          autoFocus
+          value={teks}
+          onChange={(e) => setTeks(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && tutup(true)}
+        />
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <button className="btn-secondary" onClick={() => tutup(false)}>
+          Batal
+        </button>
+        <button
+          className={d.jenis === 'konfirmasi' && d.bahaya ? 'btn-danger' : 'btn-primary'}
+          onClick={() => tutup(true)}
+        >
+          {d.jenis === 'konfirmasi' ? d.ya : 'Simpan'}
+        </button>
+      </div>
+    </Modal>
+  )
+}

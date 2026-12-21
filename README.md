@@ -45,6 +45,7 @@ npm install
 npm run dev        # mode pengembangan
 npm test           # tes logika (harga, stok, kasbon, laporan, backup)
 npm run build      # build produksi ke folder dist/
+npm run build:demo # build demo (data contoh, tanpa service worker) ke folder dist-demo/
 ```
 
 ## Memasang di HP Android

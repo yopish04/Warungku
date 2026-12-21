@@ -1,5 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
-import { Ikon, Toaster, type NamaIkon } from './components/ui'
+import { DialogHost, Ikon, Toaster, type NamaIkon } from './components/ui'
 import Kasir from './pages/Kasir'
 import DaftarProduk from './pages/DaftarProduk'
 import FormProduk from './pages/FormProduk'
@@ -12,6 +12,7 @@ import Riwayat from './pages/Riwayat'
 import DetailTransaksi from './pages/DetailTransaksi'
 import Pengaturan from './pages/Pengaturan'
 import KategoriPage from './pages/Kategori'
+import { DEMO } from './lib/mode'
 
 const MENU: { ke: string; label: string; ikon: NamaIkon }[] = [
   { ke: '/', label: 'Kasir', ikon: 'kasir' },
@@ -24,6 +25,11 @@ const MENU: { ke: string; label: string; ikon: NamaIkon }[] = [
 export default function App() {
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col bg-slate-50 shadow-xl">
+      {DEMO && (
+        <p className="bg-amber-300 px-3 py-1.5 text-center text-xs font-semibold text-amber-950">
+          Demo · data contoh, tersimpan di browser ini saja
+        </p>
+      )}
       <div className="flex-1 pb-16">
         <Routes>
           <Route path="/" element={<Kasir />} />
@@ -59,6 +65,7 @@ export default function App() {
         ))}
       </nav>
       <Toaster />
+      <DialogHost />
     </div>
   )
 }

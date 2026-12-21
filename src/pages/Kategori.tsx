@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../db'
-import { Halaman, Ikon, Kosong, toast } from '../components/ui'
+import { Halaman, Ikon, konfirmasi, Kosong, mintaIsian, toast } from '../components/ui'
 
 export default function KategoriPage() {
   const [nama, setNama] = useState('')
@@ -44,7 +44,7 @@ export default function KategoriPage() {
                 aria-label={`Ubah ${k.nama}`}
                 className="btn-ghost"
                 onClick={async () => {
-                  const baru = prompt('Nama kategori', k.nama)?.trim()
+                  const baru = await mintaIsian('Ubah nama kategori', k.nama)
                   if (baru) await db.kategori.update(k.id!, { nama: baru })
                 }}
               >
@@ -54,7 +54,7 @@ export default function KategoriPage() {
                 aria-label={`Hapus ${k.nama}`}
                 className="btn-ghost text-red-600"
                 onClick={async () => {
-                  if (!confirm(`Hapus kategori ${k.nama}? Produk di dalamnya menjadi tanpa kategori.`)) return
+                  if (!(await konfirmasi(`Hapus kategori ${k.nama}? Produk di dalamnya menjadi tanpa kategori.`, { ya: 'Hapus', bahaya: true }))) return
                   await db.transaction('rw', db.kategori, db.produk, async () => {
                     await db.produk.where('kategoriId').equals(k.id!).modify({ kategoriId: null })
                     await db.kategori.delete(k.id!)

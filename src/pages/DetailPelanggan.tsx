@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { db } from '../db'
-import { Halaman, Ikon, InputAngka, Kosong, Modal, pesanError, toast } from '../components/ui'
+import { Halaman, Ikon, InputAngka, konfirmasi, Kosong, Modal, pesanError, toast } from '../components/ui'
 import { linkWa, rupiah, tanggalJam } from '../lib/format'
 import { catatUtang, saldoUtang } from '../lib/operasi'
 import { useInfoWarung } from '../lib/pengaturan'
@@ -109,7 +109,7 @@ export default function DetailPelanggan() {
         <button
           className="btn-ghost w-full text-red-600"
           onClick={async () => {
-            if (!confirm(`Hapus pelanggan ${p.nama}?`)) return
+            if (!(await konfirmasi(`Hapus pelanggan ${p.nama}?`, { ya: 'Hapus', bahaya: true }))) return
             await db.pelanggan.delete(id)
             nav('/kasbon', { replace: true })
           }}

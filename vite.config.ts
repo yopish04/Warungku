@@ -3,11 +3,15 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Mode demo dihosting di subfolder tanpa service worker.
+  base: mode === 'demo' ? './' : '/',
+  build: { outDir: mode === 'demo' ? 'dist-demo' : 'dist' },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: mode === 'demo',
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
@@ -36,4 +40,4 @@ export default defineConfig({
   test: {
     environment: 'node',
   },
-})
+}))
