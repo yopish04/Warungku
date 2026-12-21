@@ -2,6 +2,10 @@
 
 Dokumen ini berisi kumpulan ide fitur untuk sistem manajemen warung (toko kelontong / warung makan kecil), disusun berdasarkan masalah sehari-hari pemilik warung dan pola yang umum dipakai aplikasi sejenis di Indonesia (aplikasi kasir dan pencatatan seperti BukuWarung, Kasir Pintar, Qasir, Majoo, Moka).
 
+> **Status:** Tahap 1 sudah dibangun sebagai PWA offline untuk HP Android (target: warung kelontong, dipakai pemilik sendiri).
+> Data disimpan lokal di HP dengan backup file. Yang belum: login & sinkron cloud, import Excel/CSV, cetak langsung via
+> Bluetooth (sementara lewat menu Bagikan ke aplikasi printer seperti RawBT).
+
 Fitur dibagi menjadi **3 tahap prioritas** supaya bisa dibangun bertahap:
 
 - **Tahap 1 (MVP)**: yang wajib ada agar warung bisa langsung pakai.

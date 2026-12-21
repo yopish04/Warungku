@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-slate-100 text-slate-900 antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+}
+@utility btn-primary {
+  @apply btn bg-brand-700 text-white;
+}
+@utility btn-secondary {
+  @apply btn bg-white text-slate-800 ring-1 ring-slate-300;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white;
+}
+@utility btn-ghost {
+  @apply btn bg-transparent px-2 text-brand-700;
+}
+@utility input {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-slate-600;
+}
+@utility card {
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200;
+}
+@utility chip {
+  @apply rounded-full bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-700 ring-1 ring-slate-300;
+}
+@utility chip-active {
+  @apply chip bg-brand-700 text-white ring-brand-700;
+}
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
